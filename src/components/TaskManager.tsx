@@ -142,57 +142,97 @@ export const TaskManager: React.FC = () => {
         />
 
         {/* Daily Tasks */}
-        <Card className="mt-6 border-border bg-gradient-to-br from-card to-card/50 shadow-lg">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Clock className="h-5 w-5 text-primary" />
-                {format(selectedDate, 'EEEE, MMMM d')}
-                {isToday(selectedDate) && (
-                  <Badge variant="outline" className="ml-2">Today</Badge>
-                )}
-              </CardTitle>
-              <p className="text-sm text-muted-foreground mt-1">
-                {filteredTasks.length} {filter === 'all' ? 'tasks' : filter} tasks
-              </p>
-            </div>
-            
-            <Button
-              onClick={() => setIsAddTaskOpen(true)}
-              disabled={isPast(selectedDate) && !isToday(selectedDate)}
-              className="gap-2 bg-gradient-to-r from-primary to-accent hover:opacity-90"
-            >
-              <Plus className="h-4 w-4" />
-              Add Task
-            </Button>
-          </CardHeader>
-          
-          <CardContent>
-            {filteredTasks.length === 0 ? (
-              <div className="text-center py-8">
-                <CheckCircle2 className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-                <p className="text-muted-foreground">
-                  {filter === 'completed' ? 'No completed tasks yet' :
-                   filter === 'pending' ? 'No pending tasks' :
-                   'No tasks for this day'}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+          {/* Pending Tasks */}
+          <Card className="border-border bg-gradient-to-br from-card to-card/50 shadow-lg">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5 text-primary" />
+                  Pending Tasks
+                  {isToday(selectedDate) && (
+                    <Badge variant="outline" className="ml-2">Today</Badge>
+                  )}
+                </CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {format(selectedDate, 'EEEE, MMMM d')} • {getFilteredTasks(tasksForSelectedDate.filter(task => !task.completed)).length} tasks
                 </p>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {filteredTasks
-                  .sort((a, b) => a.dueTime.localeCompare(b.dueTime))
-                  .map(task => (
-                    <TaskItem
-                      key={task.id}
-                      task={task}
-                      onUpdate={updateTask}
-                      onDelete={deleteTask}
-                    />
-                  ))}
+              
+              <Button
+                onClick={() => setIsAddTaskOpen(true)}
+                disabled={isPast(selectedDate) && !isToday(selectedDate)}
+                className="gap-2 bg-gradient-to-r from-primary to-accent hover:opacity-90"
+              >
+                <Plus className="h-4 w-4" />
+                Add Task
+              </Button>
+            </CardHeader>
+            
+            <CardContent>
+              {getFilteredTasks(tasksForSelectedDate.filter(task => !task.completed)).length === 0 ? (
+                <div className="text-center py-8">
+                  <Clock className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground">
+                    {filter === 'pending' || filter === 'all' ? 'No pending tasks' : 'No tasks matching filter'}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredTasks(tasksForSelectedDate.filter(task => !task.completed))
+                    .sort((a, b) => a.dueTime.localeCompare(b.dueTime))
+                    .map(task => (
+                      <TaskItem
+                        key={task.id}
+                        task={task}
+                        onUpdate={updateTask}
+                        onDelete={deleteTask}
+                      />
+                    ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Completed Tasks */}
+          <Card className="border-border bg-gradient-to-br from-success/5 to-success/10 shadow-lg">
+            <CardHeader>
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckCircle2 className="h-5 w-5 text-success" />
+                  Completed Tasks
+                </CardTitle>
+                <p className="text-sm text-muted-foreground mt-1">
+                  {format(selectedDate, 'EEEE, MMMM d')} • {getFilteredTasks(tasksForSelectedDate.filter(task => task.completed)).length} completed
+                </p>
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardHeader>
+            
+            <CardContent>
+              {getFilteredTasks(tasksForSelectedDate.filter(task => task.completed)).length === 0 ? (
+                <div className="text-center py-8">
+                  <CheckCircle2 className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
+                  <p className="text-muted-foreground">
+                    No completed tasks yet
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {getFilteredTasks(tasksForSelectedDate.filter(task => task.completed))
+                    .sort((a, b) => a.dueTime.localeCompare(b.dueTime))
+                    .map(task => (
+                      <TaskItem
+                        key={task.id}
+                        task={task}
+                        onUpdate={updateTask}
+                        onDelete={deleteTask}
+                      />
+                    ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
 
         <AddTaskDialog
           open={isAddTaskOpen}

@@ -28,10 +28,19 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
   const [title, setTitle] = useState('');
   const [dueTime, setDueTime] = useState('');
 
+  // Get current time in HH:MM format
+  const getCurrentTime = () => {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    return `${hours}:${minutes}`;
+  };
+
   useEffect(() => {
     if (open) {
       setTitle('');
-      setDueTime('');
+      // Set current time as default when dialog opens
+      setDueTime(getCurrentTime());
     }
   }, [open]);
 
@@ -78,8 +87,11 @@ export const AddTaskDialog: React.FC<AddTaskDialogProps> = ({
           <div className="space-y-2">
             <Label htmlFor="dueTime" className="flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              Due Time (optional)
+              Due Time (Alarm)
             </Label>
+            <p className="text-xs text-muted-foreground mb-2">
+              Set when you want to be reminded about this task
+            </p>
             <Input
               id="dueTime"
               type="time"
