@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import { format, startOfWeek, addDays, isSameDay, isPast, isToday } from 'date-fns';
-import { Calendar, CheckCircle2, Clock, Filter, Plus } from 'lucide-react';
+import { Calendar as CalendarIcon, CheckCircle2, Clock, Filter, Plus } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { WeeklyCalendar } from './WeeklyCalendar';
 import { TaskItem } from './TaskItem';
 import { AddTaskDialog } from './AddTaskDialog';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useNotifications } from '@/hooks/useNotifications';
+import { cn } from '@/lib/utils';
 
 export interface Task {
   id: string;
@@ -108,7 +111,7 @@ export const TaskManager: React.FC = () => {
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-lg bg-gradient-to-r from-primary to-accent">
-              <Calendar className="h-6 w-6 text-primary-foreground" />
+              <CalendarIcon className="h-6 w-6 text-primary-foreground" />
             </div>
             <div>
               <h1 className="text-3xl font-bold">Flow Daily</h1>
@@ -154,9 +157,30 @@ export const TaskManager: React.FC = () => {
                     <Badge variant="outline" className="ml-2">Today</Badge>
                   )}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {format(selectedDate, 'EEEE, MMMM d')} • {getFilteredTasks(tasksForSelectedDate.filter(task => !task.completed)).length} tasks
-                </p>
+                <div className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className={cn(
+                          "h-auto p-0 font-normal text-sm text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {format(selectedDate, 'EEEE, MMMM d')}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={(date) => date && setSelectedDate(date)}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <span>• {getFilteredTasks(tasksForSelectedDate.filter(task => !task.completed)).length} tasks</span>
+                </div>
               </div>
               
               <Button
@@ -202,9 +226,30 @@ export const TaskManager: React.FC = () => {
                   <CheckCircle2 className="h-5 w-5 text-success" />
                   Completed Tasks
                 </CardTitle>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {format(selectedDate, 'EEEE, MMMM d')} • {getFilteredTasks(tasksForSelectedDate.filter(task => task.completed)).length} completed
-                </p>
+                <div className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        className={cn(
+                          "h-auto p-0 font-normal text-sm text-muted-foreground hover:text-foreground"
+                        )}
+                      >
+                        {format(selectedDate, 'EEEE, MMMM d')}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={selectedDate}
+                        onSelect={(date) => date && setSelectedDate(date)}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                  <span>• {getFilteredTasks(tasksForSelectedDate.filter(task => task.completed)).length} completed</span>
+                </div>
               </div>
             </CardHeader>
             
