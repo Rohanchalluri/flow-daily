@@ -165,6 +165,7 @@ export const TaskManager: React.FC = () => {
                         className={cn(
                           "h-auto p-0 font-normal text-sm text-muted-foreground hover:text-foreground"
                         )}
+                        onClick={() => console.log('Date clicked for pending tasks')}
                       >
                         {format(selectedDate, 'EEEE, MMMM d')}
                       </Button>
@@ -173,7 +174,13 @@ export const TaskManager: React.FC = () => {
                       <Calendar
                         mode="single"
                         selected={selectedDate}
-                        onSelect={(date) => date && setSelectedDate(date)}
+                        onSelect={(date) => {
+                          console.log('Calendar date selected:', date);
+                          if (date) {
+                            setSelectedDate(date);
+                            console.log('Selected date updated to:', date);
+                          }
+                        }}
                         initialFocus
                         className="pointer-events-auto"
                       />
@@ -234,6 +241,7 @@ export const TaskManager: React.FC = () => {
                         className={cn(
                           "h-auto p-0 font-normal text-sm text-muted-foreground hover:text-foreground"
                         )}
+                        onClick={() => console.log('Date clicked for completed tasks')}
                       >
                         {format(selectedDate, 'EEEE, MMMM d')}
                       </Button>
@@ -242,7 +250,13 @@ export const TaskManager: React.FC = () => {
                       <Calendar
                         mode="single"
                         selected={selectedDate}
-                        onSelect={(date) => date && setSelectedDate(date)}
+                        onSelect={(date) => {
+                          console.log('Calendar date selected:', date);
+                          if (date) {
+                            setSelectedDate(date);
+                            console.log('Selected date updated to:', date);
+                          }
+                        }}
                         initialFocus
                         className="pointer-events-auto"
                       />
