@@ -1,9 +1,11 @@
 import React from 'react';
-import { format, addDays, subWeeks, addWeeks, isSameDay, isToday, isPast } from 'date-fns';
+import { format, addDays, subWeeks, addWeeks, isSameDay, isToday, isPast, startOfWeek } from 'date-fns';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
+import { Calendar } from '@/components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 
 interface WeekProgress {
@@ -46,9 +48,32 @@ export const WeeklyCalendar: React.FC<WeeklyCalendarProps> = ({
             Previous
           </Button>
           
-          <h2 className="text-lg font-semibold">
-            {format(weekStart, 'MMM d')} - {format(addDays(weekStart, 6), 'MMM d, yyyy')}
-          </h2>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="ghost"
+                className="text-lg font-semibold hover:bg-accent/50 h-auto p-2"
+              >
+                {format(weekStart, 'MMM d')} - {format(addDays(weekStart, 6), 'MMM d, yyyy')}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="center">
+              <Calendar
+                mode="single"
+                selected={selectedDate}
+                onSelect={(date) => {
+                  if (date) {
+                    setSelectedDate(date);
+                    // Set week start to the beginning of the selected date's week (Monday)
+                    const newWeekStart = startOfWeek(date, { weekStartsOn: 1 });
+                    setWeekStart(newWeekStart);
+                  }
+                }}
+                initialFocus
+                className="pointer-events-auto"
+              />
+            </PopoverContent>
+          </Popover>
           
           <Button
             variant="outline"
